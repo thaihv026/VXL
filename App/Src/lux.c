@@ -25,12 +25,74 @@
 #include "app_config.h"
 #include "main.h"
 
+#define V_SAT        	2.80f	// span bao hoa
+#define V_SPAN_TARGET 	2.50f 	// span toi da mong muon o than moi
+#define V_SPAN_UP	 	2.70f	// nguong len thang
+#define V_SPAN_DOWN 	0.22f	// nguong xuong than
+#define SKIP_SWITCH    1u      /* so nhip bo qua sau khi doi thang        */
+#define SKIP_BOOT      2u      /* so nhip bo qua luc khoi dong            */
+
+static const float RF[4]     = {1.0e6f, 1.0e5f, 1.0e4f, 1.0e3f}; /* thay bang gia tri hieu chuan */
+static float       offset[4] = {0};          /* diem toi tung thang, lay khi hieu chuan */
+static uint8_t     skip      = 0;
+
+static void set_range(uint8_t range)
+{
+	uint32_t set = ((uint32_t)(range & 3u)) << 10;
+	uint32_t reset = ((uint32_t)(~range & 3u)) << (10 + 16);
+	GPIOB->BSRR |= set | reset;
+
+	g_sys.range = range;
+	g_sys.settling = true;
+	skip = SKIP_SWITCH;
+}
+
+static uint8_t select_range(float span)
+{
+	uint8_t range = g_sys.range;
+
+	if (span >= V_SPAN_DOWN && span <= V_SPAN_UP) {
+		return range;
+	}
+    if (span > V_SAT) {
+		return (range < 3u) ? (range + 1u) : 3u;
+	}
+
+	float iph = span/RF[range];
+	if (iph < 0.0f) iph = 0.0f;
+	for (uint8_t k = 0; k < 4u; k++) {
+		if (iph * RF[k] <= V_SPAN_TARGET) return k;
+	}
+	return 3u;
+}
+
 void lux_init(void)
 {
-    /* TODO (nguoi 1) */
+    set_range(3);
+    skip = SKIP_BOOT;
 }
 
 void lux_task_10ms(void)
 {
-    /* TODO (nguoi 1) */
+	if (skip < 0u) {
+		skip--;
+		return;
+	}
+	g_sys.settling = false;
+
+	uint8_t range = g_sys.range;
+	float span = g_sys.v_lux - g_sys.v_vref - offset[range];
+
+	g_sys.overrange = (range == 3u && span > V_SAT);
+
+	uint8_t range_new = select_range(span);
+	if (range_new != range) {
+		set_range(range_new);
+		return;
+	}
+
+	float iph = span / RF[range];
+	g_sys.lux = iph /47e-9f;
+	if (g_sys.lux < 0) g_sys.lux = 0;
+
 }

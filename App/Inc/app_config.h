@@ -33,7 +33,7 @@
 #define RF_RANGE1_OHM           1.0e5f
 #define RF_RANGE2_OHM           1.0e4f
 #define RF_RANGE3_OHM           1.0e3f
-#define RF_OHM_LIST             { RF_RANGE0_OHM, RF_RANGE1_OHM, RF_RANGE2_OHM, RF_RANGE3_OHM }
+#define RF1             			{ RF_RANGE0_OHM, RF_RANGE1_OHM, RF_RANGE2_OHM, RF_RANGE3_OHM }
 
 #define VREF_TIA_NOMINAL_V      0.206f  /* cau chia 30k / 2k tu 3.3 V */
 #define V_LUX_MAX_V             3.0f    /* dau ra TIA toi da, thang 0..2 */

@@ -22,7 +22,7 @@
  *     se mat cua so du lieu ADC. Rieng OLED: gui ca khung hinh qua I2C
  *     mat ~25 ms -> dung HAL_I2C_..._DMA hoac moi lan chi gui mot phan.
  *
- *
+ *_
  * NGOAI VI THUOC VE AI
  *   ADC1, DMA1_Ch1, TIM3         : app_common.c
  *   PB10, PB11 (chon thang)      : lux

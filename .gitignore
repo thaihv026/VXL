@@ -9,4 +9,4 @@ Release/
 *.tmp
 
 # Ket qua mo phong
-out/csv/
+sim_ngspice/out/csv/
